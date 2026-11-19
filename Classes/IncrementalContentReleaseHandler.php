@@ -42,6 +42,8 @@ final class IncrementalContentReleaseHandler
     /**
      * Called after a CLI command. Publishing from the CLI does not start a release, but enabling or disabling nodes
      * in live does: that is what timeableNodeVisibility:execute does when a page's enable or disable date is reached.
+     * A CLI publish which enables or disables a node starts one as well, because publishing copies the workspace's
+     * events into live.
      */
     public function startContentReleaseIfLiveVisibilityChanged(): void
     {
