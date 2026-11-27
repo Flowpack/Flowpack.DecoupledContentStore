@@ -188,9 +188,18 @@ final readonly class ContentReleaseManager
     public function cancelRunningContentRelease(JobId $jobId): void
     {
         foreach ($this->runningContentReleaseJobs() as $job) {
-            if ($job->getId() === $jobId) {
+            if ($job->getId()->getId() === $jobId->getId()) {
                 $this->prunnerApiService->cancelJob($job);
                 break;
+            }
+        }
+    }
+
+    public function cancelRunningContentReleaseFor(ContentReleaseIdentifier $contentReleaseIdentifier): void
+    {
+        foreach ($this->runningContentReleaseJobs() as $job) {
+            if (($job->getVariables()['contentReleaseId'] ?? null) === $contentReleaseIdentifier->getIdentifier()) {
+                $this->prunnerApiService->cancelJob($job);
             }
         }
     }

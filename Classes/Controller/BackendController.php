@@ -175,6 +175,11 @@ final class BackendController extends ActionController
         $bufferedOutput = new BufferedOutput();
         $logger = ContentReleaseLogger::fromSymfonyOutput($bufferedOutput, $contentReleaseIdentifierToRemove);
 
+        // cancelling first keeps the render workers from re-creating the keys removed below
+        if ($redisInstanceIdentifier->isPrimary()) {
+            $this->contentReleaseManager->cancelRunningContentReleaseFor($contentReleaseIdentifierToRemove);
+        }
+
         $removed = $this->contentReleaseCleaner->removeRelease(
             $contentReleaseIdentifierToRemove,
             $redisInstanceIdentifier,
