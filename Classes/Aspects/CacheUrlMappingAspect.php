@@ -15,6 +15,7 @@ use Neos\Cache\Exception\InvalidDataException;
 use Neos\ContentRepository\Domain\Model\NodeInterface;
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Aop\JoinPointInterface;
+use Neos\Flow\ObjectManagement\ObjectManagerInterface;
 use Neos\Fusion\Core\Cache\CacheSegmentParser;
 use Neos\Utility\Exception\PropertyNotAccessibleException;
 use Neos\Utility\ObjectAccess;
@@ -65,6 +66,9 @@ class CacheUrlMappingAspect
      * @var NodeRenderingExtensionManager
      */
     protected $nodeRenderingExtensionManager;
+
+    #[Flow\Inject]
+    protected ObjectManagerInterface $objectManager;
 
     /**
      * @var \Neos\Cache\Frontend\StringFrontend
@@ -149,7 +153,8 @@ class CacheUrlMappingAspect
         $content = $joinPoint->getMethodArgument('content');
         $randomCacheMarker = ObjectAccess::getProperty($this->contentCache, 'randomCacheMarker', true);
 
-        $parser = new CacheSegmentParser($content, $randomCacheMarker);
+        /** @var CacheSegmentParser $parser */
+        $parser = $this->objectManager->get(CacheSegmentParser::class, $content, $randomCacheMarker);
         // The last segment is (for now) always the root path (if it's cached)
         $segments = $parser->getCacheSegments();
         $lastSegment = end($segments);
