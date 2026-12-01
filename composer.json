@@ -23,6 +23,8 @@
     "neos/contentrepository-testsuite": "~9.2",
     "neos/contentgraph-doctrinedbaladapter": "~9.2.0",
     "dg/bypass-finals": "^1.0",
+    "neos/buildessentials": "^9.0",
+    "mikey179/vfsstream": "^1.6.10",
     "sandstorm/plumber": "^6.0"
   },
   "autoload": {
@@ -133,6 +135,8 @@
     ]
   },
   "config": {
+    "vendor-dir": "Packages/Libraries",
+    "bin-dir": "bin",
     "allow-plugins": {
       "neos/composer-plugin": true,
       "phpstan/extension-installer": true

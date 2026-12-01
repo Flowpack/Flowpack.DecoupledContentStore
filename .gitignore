@@ -5,3 +5,7 @@ vendor
 Packages
 .phpunit.cache
 .phpunit.result.cache
+Build
+Data
+bin
+.idea
