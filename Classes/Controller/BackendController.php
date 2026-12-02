@@ -147,15 +147,23 @@ final class BackendController extends ActionController
         }
     }
 
-    public function publishAllAction(): void
+    public function publishAllAction(): ResponseInterface
     {
+        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
+            return new Response(405, [], 'Method not allowed');
+        }
+
         $this->contentReleaseManager->cancelAllRunningContentReleases();
         $this->contentReleaseManager->startFullContentRelease();
         $this->redirect('index');
     }
 
-    public function publishAllWithoutValidationAction(): void
+    public function publishAllWithoutValidationAction(): ResponseInterface
     {
+        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
+            return new Response(405, [], 'Method not allowed');
+        }
+
         $this->contentReleaseManager->cancelAllRunningContentReleases();
         $this->contentReleaseManager->startFullContentRelease(false);
         $this->redirect('index');
@@ -248,16 +256,24 @@ final class BackendController extends ActionController
         $this->redirect('index', null, null, ['contentStore' => $targetRedisInstanceIdentifier]);
     }
 
-    public function pruneContentStoreAction(string $redisInstanceIdentifier): void
+    public function pruneContentStoreAction(string $redisInstanceIdentifier): ResponseInterface
     {
+        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
+            return new Response(405, [], 'Method not allowed');
+        }
+
         $redisInstanceIdentifier = RedisInstanceIdentifier::fromString($redisInstanceIdentifier);
         $this->redisPruneService->pruneRedisInstance($redisInstanceIdentifier);
 
         $this->redirect('index', null, null, ['contentStore' => $redisInstanceIdentifier->getIdentifier()]);
     }
 
-    public function cancelRunningReleaseAction(string $redisInstanceIdentifier): void
+    public function cancelRunningReleaseAction(string $redisInstanceIdentifier): ResponseInterface
     {
+        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
+            return new Response(405, [], 'Method not allowed');
+        }
+
         $redisInstanceIdentifier = RedisInstanceIdentifier::fromString($redisInstanceIdentifier);
         $this->contentReleaseManager->cancelAllRunningContentReleases();
 
@@ -288,8 +304,12 @@ final class BackendController extends ActionController
         $this->redirect('index', null, null, $contentStore !== null ? ['contentStore' => $contentStore] : []);
     }
 
-    public function toggleConfigEpochAction(string $redisInstanceIdentifier): void
+    public function toggleConfigEpochAction(string $redisInstanceIdentifier): ResponseInterface
     {
+        if ($this->request->getHttpRequest()->getMethod() !== 'POST') {
+            return new Response(405, [], 'Method not allowed');
+        }
+
         $redisInstanceIdentifier = RedisInstanceIdentifier::fromString($redisInstanceIdentifier);
         $this->contentReleaseManager->toggleConfigEpoch($redisInstanceIdentifier);
 
