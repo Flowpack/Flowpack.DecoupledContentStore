@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php_version: [ '8.2', '8.5' ]
+        php_version: [ '8.4', '8.5' ]
 
     steps:
       - uses: actions/checkout@v7
@@ -29,7 +29,9 @@ jobs:
         with:
           php_version: ${{ matrix.php_version }}
           php_extensions: xdebug redis
-          bootstrap: vendor/autoload.php
+          # the phar matching the phpunit version composer installed; a vendored bin/phpunit cannot be used, as the
+          # action mounts it into its container, where the composer bin proxy no longer finds the package
+          version: composer
           configuration: phpunit.xml
           coverage_text: true
         env:
@@ -41,8 +43,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: php-actions/composer@v6
         with:
-          php_version: '8.2'
+          php_version: '8.4'
       - uses: php-actions/phpstan@v3
         with:
-          php_version: '8.2'
+          php_version: '8.4'
+          # "composer" (the default) only looks in vendor/bin, but composer installs into Packages/Libraries here;
+          # the version is ignored when a vendored phar is given
+          version: latest
+          vendored_phpstan_path: Packages/Libraries/phpstan/phpstan/phpstan.phar
           configuration: phpstan.neon

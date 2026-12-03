@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
-         bootstrap="vendor/autoload.php"
+         bootstrap="Build/BuildEssentials/PhpUnit/UnitTestBootstrap.php"
          cacheDirectory=".phpunit.cache"
          colors="true"
          failOnWarning="true"
@@ -12,6 +12,11 @@
             <directory>Tests/Unit</directory>
         </testsuite>
     </testsuites>
+
+    <!-- Lets the tests double final classes. -->
+    <extensions>
+        <bootstrap class="DG\BypassFinals\PHPUnitExtension"/>
+    </extensions>
 
     <source>
         <include>

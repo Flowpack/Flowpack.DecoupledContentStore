@@ -6,6 +6,7 @@ namespace Flowpack\DecoupledContentStore\Tests\Unit\NodeRendering\Infrastructure
 
 use Flowpack\DecoupledContentStore\NodeRendering\Infrastructure\RedisContentCacheReader;
 use Neos\Cache\Frontend\StringFrontend;
+use Neos\Flow\Package\PackageManager;
 use Neos\Flow\Security\Cryptography\HashService;
 use Neos\Flow\Tests\UnitTestCase;
 use Neos\Fusion\Core\Cache\CacheSegmentParser;
@@ -27,10 +28,13 @@ final class RedisContentCacheReaderTest extends UnitTestCase
         $cache = $this->createMock(StringFrontend::class);
         $cache->method('get')->with('encryptionKey')->willReturn(bin2hex(random_bytes(48)));
         $this->hashService = new HashService();
-        $this->inject($this->hashService, 'cache', $cache);
+        (new \ReflectionProperty(HashService::class, 'cache'))->setValue($this->hashService, $cache);
 
-        $this->reader = new RedisContentCacheReader();
-        $this->inject($this->reader, 'hashService', $this->hashService);
+        $this->reader = new RedisContentCacheReader(
+            $this->hashService,
+            self::createStub(PackageManager::class),
+            'Flow',
+        );
     }
 
     public function testDetectsThatTheInstalledContentCacheSignsPlaceholders(): void

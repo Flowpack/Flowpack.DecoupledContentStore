@@ -7,9 +7,17 @@ privilegeTargets:
     # Operating the switch which suppresses automatically triggered content releases, and publishing single
     # documents while it is off. Separate from the module privilege above, so an installation which lets editors
     # watch the module can still restrict who may pause releases and thereby stop everybody's publishes from going
-    # live. Quick publish sits behind the same target because it is the other half of that workflow.
+    # live. Quick publish sits behind the same target because it is the other half of that workflow. Cancelling the
+    # running release stops publishes from going live as well.
     'Flowpack.DecoupledContentStore:ReleaseControl':
-      matcher: 'method(Flowpack\DecoupledContentStore\Controller\BackendController->(pauseAutomaticReleases|resumeAutomaticReleases|quickPublishForm|quickPublishPreview|quickPublish)Action())'
+      matcher: 'method(Flowpack\DecoupledContentStore\Controller\BackendController->(pauseAutomaticReleases|resumeAutomaticReleases|quickPublishForm|quickPublishPreview|quickPublish|cancelRunningRelease)Action())'
+
+    # Everything which changes what the delivery layer serves: switching the live release of a content store by hand,
+    # transferring a release to another store, toggling the config epoch, and removing or pruning releases. Separate
+    # from the module privilege for the same reason as ReleaseControl: watching the module must not mean being able to
+    # change what the delivery layer serves.
+    'Flowpack.DecoupledContentStore:ReleaseSwitch':
+      matcher: 'method(Flowpack\DecoupledContentStore\Controller\BackendController->(switch|switchContentReleaseOnOtherInstance|toggleConfigEpoch|remove|pruneContentStore)Action())'
 
 roles:
   'Neos.Neos:Administrator':
@@ -19,4 +27,7 @@ roles:
         permission: GRANT
       -
         privilegeTarget: 'Flowpack.DecoupledContentStore:ReleaseControl'
+        permission: GRANT
+      -
+        privilegeTarget: 'Flowpack.DecoupledContentStore:ReleaseSwitch'
         permission: GRANT
